@@ -147,3 +147,38 @@ def test_remove_cart_item(client):
     response = client.delete("/api/cart/items/P001")
     assert response.status_code == 200
     assert response.json["cart"]["total_items"] == 0
+
+def test_apply_save10_coupon(client):
+    client.post("/api/cart/items", json={"product_id": "P001", "quantity": 2})
+    response = client.post("/api/cart/coupon", json={"code": "SAVE10"})
+    assert response.status_code == 200
+    assert response.json["cart"]["discount"] == 9000
+    assert response.json["cart"]["total_price"] == 81000
+
+
+def test_apply_welcome5_coupon(client):
+    client.post("/api/cart/items", json={"product_id": "P001", "quantity": 2})
+    response = client.post("/api/cart/coupon", json={"code": "WELCOME5"})
+    assert response.status_code == 200
+    assert response.json["cart"]["discount"] == 4500
+    assert response.json["cart"]["total_price"] == 85500
+
+
+def test_invalid_coupon(client):
+    client.post("/api/cart/items", json={"product_id": "P001", "quantity": 1})
+    response = client.post("/api/cart/coupon", json={"code": "INVALID"})
+    assert response.status_code == 400
+
+
+def test_coupon_without_cart(client):
+    response = client.post("/api/cart/coupon", json={"code": "SAVE10"})
+    assert response.status_code == 400
+
+
+def test_remove_coupon(client):
+    client.post("/api/cart/items", json={"product_id": "P001", "quantity": 2})
+    client.post("/api/cart/coupon", json={"code": "SAVE10"})
+    response = client.delete("/api/cart/coupon")
+    assert response.status_code == 200
+    assert response.json["cart"]["discount"] == 0
+    assert response.json["cart"]["total_price"] == 90000

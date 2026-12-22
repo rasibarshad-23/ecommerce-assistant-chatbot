@@ -2,30 +2,46 @@ from flask import Blueprint, current_app, jsonify, request, session
 
 cart_bp = Blueprint("cart", __name__, url_prefix="/api/cart")
 
+COUPONS = {
+    "SAVE10": 10,
+    "WELCOME5": 5
+}
+
 
 def build_cart():
     service = current_app.config["PRODUCT_SERVICE"]
     cart = session.get("cart", {})
     items = []
-    total = 0
+    subtotal = 0
 
     for product_id, quantity in cart.items():
         product = service.get_product(product_id)
+
         if product:
-            subtotal = product["price"] * quantity
-            total += subtotal
+            item_total = product["price"] * quantity
+            subtotal += item_total
+
             items.append({
                 "product_id": product_id,
                 "name": product["name"],
                 "price": product["price"],
                 "quantity": quantity,
-                "subtotal": subtotal
+                "subtotal": item_total
             })
+
+    coupon = session.get("coupon")
+    discount_percent = COUPONS.get(coupon, 0)
+    discount = round(subtotal * discount_percent / 100)
+    payable = subtotal - discount
 
     return {
         "items": items,
         "total_items": sum(cart.values()),
-        "total_price": total
+        "subtotal": subtotal,
+        "coupon": coupon,
+        "discount_percent": discount_percent,
+        "discount": discount,
+        "total_price": payable
     }
 
 
@@ -74,11 +90,10 @@ def update_cart_item(product_id):
 
     service = current_app.config["PRODUCT_SERVICE"]
     product = service.get_product(product_id)
+    cart = session.get("cart", {})
 
     if product is None:
         return jsonify({"success": False, "error": "Product not found."}), 404
-
-    cart = session.get("cart", {})
 
     if product_id not in cart:
         return jsonify({"success": False, "error": "Item is not in cart."}), 404
@@ -103,3 +118,33 @@ def remove_cart_item(product_id):
     session.modified = True
 
     return jsonify({"success": True, "cart": build_cart()})
+
+
+@cart_bp.post("/coupon")
+def apply_coupon():
+    data = request.get_json(silent=True) or {}
+    code = data.get("code")
+
+    if not isinstance(code, str) or not code.strip():
+        return jsonify({"success": False, "error": "Coupon code is required."}), 400
+
+    code = code.strip().upper()
+
+    if code not in COUPONS:
+        return jsonify({"success": False, "error": "Invalid coupon code."}), 400
+
+    if not session.get("cart"):
+        return jsonify({"success": False, "error": "Add products to cart before applying a coupon."}), 400
+
+    session["coupon"] = code
+    session.modified = True
+
+    return jsonify({"success": True, "message": "Coupon applied successfully.", "cart": build_cart()})
+
+
+@cart_bp.delete("/coupon")
+def remove_coupon():
+    session.pop("coupon", None)
+    session.modified = True
+
+    return jsonify({"success": True, "message": "Coupon removed.", "cart": build_cart()})
