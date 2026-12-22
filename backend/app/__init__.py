@@ -1,6 +1,7 @@
 from flask import Flask, jsonify
 from app.config import Config
 from app.routes.product_routes import product_bp
+from app.routes.cart_routes import cart_bp
 from app.services.product_service import ProductService
 
 
@@ -14,6 +15,7 @@ def create_app(test_config=None):
     app.config["PRODUCT_SERVICE"] = ProductService(app.config["PRODUCTS_FILE"])
 
     app.register_blueprint(product_bp)
+    app.register_blueprint(cart_bp)
 
     @app.get("/")
     def home():

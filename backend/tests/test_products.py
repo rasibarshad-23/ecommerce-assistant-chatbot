@@ -99,3 +99,51 @@ def test_invalid_quantity():
 
     with pytest.raises(ValueError):
         service.can_purchase("P001", 0)
+
+def test_empty_cart(client):
+    response = client.get("/api/cart/")
+    assert response.status_code == 200
+    assert response.json["cart"]["total_price"] == 0
+
+
+def test_add_to_cart(client):
+    response = client.post("/api/cart/items", json={
+        "product_id": "P001", "quantity": 2
+    })
+    assert response.status_code == 201
+    assert response.json["cart"]["total_price"] == 90000
+
+
+def test_add_out_of_stock_product(client):
+    response = client.post("/api/cart/items", json={
+        "product_id": "P002", "quantity": 1
+    })
+    assert response.status_code == 400
+
+
+def test_add_invalid_quantity(client):
+    response = client.post("/api/cart/items", json={
+        "product_id": "P001", "quantity": 0
+    })
+    assert response.status_code == 400
+
+
+def test_add_unknown_product(client):
+    response = client.post("/api/cart/items", json={
+        "product_id": "P999", "quantity": 1
+    })
+    assert response.status_code == 404
+
+
+def test_update_cart_quantity(client):
+    client.post("/api/cart/items", json={"product_id": "P001", "quantity": 1})
+    response = client.patch("/api/cart/items/P001", json={"quantity": 3})
+    assert response.status_code == 200
+    assert response.json["cart"]["total_price"] == 135000
+
+
+def test_remove_cart_item(client):
+    client.post("/api/cart/items", json={"product_id": "P001", "quantity": 1})
+    response = client.delete("/api/cart/items/P001")
+    assert response.status_code == 200
+    assert response.json["cart"]["total_items"] == 0
