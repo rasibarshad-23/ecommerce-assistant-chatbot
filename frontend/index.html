@@ -1,0 +1,966 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopAssist demo</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#0d1526;--muted:#5a6478;--line:#e5e8ef;--navy:#0b1426;--accent:#2f5bea;--soft:#eaf0ff}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font:15px/1.6 Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1140px;margin:auto;padding:0 24px}
+header{position:sticky;top:0;z-index:5;background:rgba(11,20,38,.92);backdrop-filter:blur(10px);color:#fff}
+header .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;margin-right:auto}
+header a.l{color:#b9c3da;transition:color .2s}header a.l:hover{color:#fff}
+.cartbtn{position:relative;color:#fff;padding:10px}
+.badge{position:absolute;top:0;right:0;min-width:19px;height:19px;border-radius:10px;background:var(--accent);font-size:11px;font-weight:700;display:grid;place-items:center}
+.pop{animation:pop .4s}@keyframes pop{50%{transform:scale(1.6)}}
+.hero{background:radial-gradient(900px 420px at 80% 20%,#1e3a8a 0,transparent 65%),var(--navy);color:#fff;padding:72px 0 110px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+h1{font-size:clamp(32px,4.6vw,54px);line-height:1.12;letter-spacing:-1.2px}
+.hero p{color:#b9c3da;max-width:460px;margin:18px 0 28px;font-size:17px}
+.btn{display:inline-flex;gap:8px;align-items:center;padding:12px 22px;border-radius:10px;font-weight:600;background:var(--accent);color:#fff;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(47,91,234,.4)}
+.btn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);margin-left:10px}
+.hero .wrap>div:first-child>*{animation:up .8s both}.hero p{animation-delay:.12s!important}.hero .cta{animation-delay:.24s!important}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.stage{position:relative;height:330px}
+.glass{position:absolute;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:20px;backdrop-filter:blur(8px);animation:float 6s ease-in-out infinite}
+.g1{inset:20px 70px 20px 70px;display:grid;place-items:center}.g1 svg{width:150px;height:150px;stroke-width:.8}
+.g2,.g3{padding:12px 16px;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.g2{left:0;top:52px;animation-delay:-2s}.g3{right:0;bottom:46px;animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-14px)}}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:-52px}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;gap:14px;box-shadow:0 12px 30px rgba(13,21,38,.07)}
+.ico{width:46px;height:46px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.feature span{color:var(--muted);font-size:13px;display:block}
+h2{font-size:28px;letter-spacing:-.5px}
+.bar{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:14px;margin:56px 0 22px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:#fff;transition:.2s}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-bottom:70px;min-height:420px}
+.product{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .3s,box-shadow .3s;animation:up .5s both}
+.product:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(13,21,38,.12)}
+.pic{height:170px;background:linear-gradient(150deg,#eef2fb,#dfe6f6);display:grid;place-items:center;color:#31436e}
+.pic svg{width:78px;height:78px;stroke-width:1;transition:transform .3s}.product:hover .pic svg{transform:scale(1.14)}
+
+.pic{height:190px;background:#f3f5fa;display:grid;place-items:center;overflow:hidden;padding:12px}
+.pic img{width:100%;height:100%;object-fit:contain;transition:transform .35s}
+.product:hover .pic img{transform:scale(1.07)}
+.pic svg{display:none;width:65px;height:65px}
+.stock{display:inline-block;margin-top:9px;padding:5px 9px;border-radius:20px;background:#e8f7ee;color:#187342;font-size:11px;font-weight:700}
+.stock.out{background:#fdecec;color:#b42318}
+.add:disabled{background:#aab0bd;cursor:not-allowed;opacity:.7}
+\n
+.product{cursor:pointer;position:relative}
+.product:focus-visible{outline:3px solid #536dfe;outline-offset:3px}
+.pic{height:210px;background:linear-gradient(145deg,#f7f8fc,#e8edf7);padding:15px}
+.pic img{width:100%;height:100%;object-fit:contain;transition:transform .35s}
+.product:hover .pic img{transform:scale(1.09)}
+.info{padding:20px}
+.info>b{font-size:16px;display:inline-block;margin-bottom:7px}
+.info small{display:block;line-height:1.6;min-height:38px}
+.stock{display:inline-block;margin-top:10px;padding:5px 10px;border-radius:20px;background:#e8f7ee;color:#187342;font-size:11px;font-weight:700}
+.stock.out{background:#fdecec;color:#b42318}
+.add:disabled{background:#aab0bd;cursor:not-allowed}
+.product-modal{position:fixed;inset:0;background:rgba(10,18,35,.65);z-index:1000;display:none;place-items:center;padding:20px}
+.product-modal.open{display:grid}
+.product-modal-card{background:white;border-radius:20px;max-width:760px;width:100%;max-height:90vh;overflow:auto;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:25px;padding:28px}
+.product-modal-card img{width:100%;height:300px;object-fit:contain;background:#f3f5fa;border-radius:14px}
+.product-modal-card h2{font-size:25px;margin:15px 0}
+.product-modal-card .modal-price{font-size:25px;font-weight:800;margin:20px 0}
+.product-modal-card .close-modal{position:absolute;right:14px;top:10px;border:0;background:#edf0f6;border-radius:50%;width:35px;height:35px;font-size:22px;cursor:pointer}
+.product-modal-card .modal-add{background:var(--navy);color:white;padding:13px 20px;border-radius:10px;width:100%;margin-top:15px}
+@media(max-width:600px){.product-modal-card{grid-template-columns:1fr;padding:18px;gap:12px}.product-modal-card img{height:210px}}
+
+.info{padding:18px}.info small{color:var(--muted)}
+.price{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700;font-size:17px}
+.add{width:40px;height:40px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;transition:background .2s}.add:hover{background:var(--accent)}
+
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#17233e;color:white;padding:13px 22px;border-radius:12px;z-index:2000;box-shadow:0 8px 30px #0003}
+.cart-item{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cart-item b{display:block;margin-bottom:5px}
+.cart-controls{display:flex;align-items:center;gap:9px;margin-top:10px}
+.cart-controls button{border:1px solid var(--line);background:#f4f6fa;border-radius:7px;padding:5px 10px;cursor:pointer}
+.cart-controls .remove{color:#c0392b}
+.checkout-modal{position:fixed;inset:0;background:#10182dcc;z-index:1500;display:none;place-items:center;padding:18px}
+.checkout-modal.open{display:grid}
+.checkout-card{background:white;border-radius:18px;padding:26px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.checkout-card input,.checkout-card textarea{width:100%;padding:12px;margin:7px 0 15px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.checkout-card textarea{min-height:85px;resize:vertical}
+.checkout-card button{padding:12px;border-radius:9px;cursor:pointer}
+.checkout-card .submit-order{width:100%;background:var(--navy);color:white}
+.checkout-card .cancel-checkout{background:#eee;margin-top:8px;width:100%}
+@media(max-width:500px){.cart-item{grid-template-columns:1fr}.checkout-card{padding:19px}}
+
+.reveal{opacity:0;transform:translateY(30px);transition:.7s}.reveal.in{opacity:1;transform:none}
+footer{background:var(--navy);color:#8f9bb5;padding:28px 0;font-size:13px}
+.fab{position:fixed;right:24px;bottom:24px;width:60px;height:60px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;z-index:8;animation:ring 2.4s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(47,91,234,.55)}70%,100%{box-shadow:0 0 0 18px rgba(47,91,234,0)}}
+.panel{position:fixed;z-index:9;background:#fff;box-shadow:0 24px 70px rgba(13,21,38,.28);display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility .35s}
+.panel:not(.open){visibility:hidden;opacity:0}
+.chat{right:24px;bottom:96px;width:360px;max-width:calc(100vw - 48px);height:470px;max-height:calc(100vh - 120px);border-radius:18px;overflow:hidden;transform-origin:bottom right}.chat:not(.open){transform:scale(.7)}
+.drawer{top:0;right:0;width:380px;max-width:100%;height:100%}.drawer:not(.open){transform:translateX(100%)}
+.head{background:var(--navy);color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center}.head b{margin-right:auto}
+.body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:9px 13px;border-radius:14px;background:#f0f2f7;animation:up .35s both;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff}
+.dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#8b94a8;animation:float 0.9s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}.chips button{border:1px solid var(--line);border-radius:16px;padding:4px 11px;font-size:13px}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.row{display:flex;justify-content:space-between;gap:10px;animation:up .3s both}.total{margin-top:auto;border-top:1px solid var(--line);padding:18px}.total .row{font-size:18px;margin-bottom:12px}
+@media(max-width:850px){header a.l{display:none}.hero .wrap{grid-template-columns:1fr}.features,.grid{grid-template-columns:1fr}.btn.ghost{margin-left:0;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* CART LAYOUT */
+.cart-item{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:14px!important;
+  padding:16px 2px!important;
+}
+.cart-controls{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:8px!important;
+  margin-top:12px!important;
+}
+.cart-controls button{
+  min-width:36px!important;
+  min-height:36px!important;
+  padding:7px 11px!important;
+  border:1px solid #dce1eb!important;
+  border-radius:9px!important;
+  background:#f5f7fb!important;
+  font-size:15px!important;
+  cursor:pointer!important;
+}
+.cart-controls button:hover{background:#e9edfa!important}
+.cart-controls .remove{
+  color:#c0392b!important;
+  padding:7px 12px!important;
+}
+.cart-controls b{
+  min-width:18px;
+  text-align:center;
+  margin:0!important;
+}
+.cart-item> b{white-space:nowrap}
+@media(max-width:420px){
+  .cart-item{grid-template-columns:1fr!important}
+}
+
+/* CHECKOUT FORM */
+.checkout-modal{z-index:1500!important}
+.checkout-card{
+  width:min(460px,calc(100vw - 30px))!important;
+  box-sizing:border-box!important;
+  padding:26px!important;
+}
+.checkout-card h2{margin:0 0 9px!important}
+.checkout-card>p{line-height:1.5;margin:0 0 20px!important}
+.checkout-card form{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:5px!important;
+  width:100%!important;
+}
+.checkout-card form label{
+  display:block!important;
+  width:100%!important;
+  font-size:14px!important;
+  font-weight:600!important;
+  margin:7px 0 2px!important;
+}
+.checkout-card form input,
+.checkout-card form textarea{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  margin:3px 0 10px!important;
+  padding:12px 13px!important;
+  border:1px solid #d8deea!important;
+  border-radius:9px!important;
+  font-size:15px!important;
+  line-height:1.4!important;
+  background:#fff!important;
+}
+.checkout-card form input{height:46px!important}
+.checkout-card form textarea{
+  min-height:100px!important;
+  resize:vertical!important;
+}
+.checkout-card form button{
+  display:block!important;
+  width:100%!important;
+  min-height:46px!important;
+  margin:7px 0 0!important;
+  white-space:normal!important;
+}
+.checkout-card .submit-order{
+  background:#111b32!important;
+  color:#fff!important;
+}
+.checkout-card .cancel-checkout{background:#edf0f5!important}
+@media(max-width:500px){
+  .checkout-card{padding:20px!important}
+}
+
+/* CHAT WINDOW: RESIZE + DRAG */
+.chat{
+  resize:both!important;
+  min-width:300px!important;
+  min-height:300px!important;
+  max-width:calc(100vw - 20px)!important;
+  max-height:calc(100vh - 25px)!important;
+  overflow:hidden!important;
+}
+.chat .head{
+  cursor:grab!important;
+  user-select:none!important;
+  touch-action:none!important;
+  flex-shrink:0!important;
+}
+.chat .head:active{cursor:grabbing!important}
+.chat .head button{cursor:pointer!important;flex-shrink:0}
+.chat .chat-tool{
+  border:1px solid #ffffff55!important;
+  background:#ffffff18!important;
+  color:white!important;
+  border-radius:7px!important;
+  width:30px!important;
+  height:30px!important;
+  display:grid!important;
+  place-items:center!important;
+  font-size:17px!important;
+}
+.chat.minimized{height:58px!important;min-height:58px!important;resize:none!important}
+.chat.minimized .body,
+.chat.minimized .chips,
+.chat.minimized #form{display:none!important}
+.chat.chat-expanded{
+  resize:none!important;
+  width:min(650px,calc(100vw - 24px))!important;
+  height:min(80vh,calc(100vh - 30px))!important;
+  max-width:calc(100vw - 24px)!important;
+  max-height:calc(100vh - 30px)!important;
+  transform:translate(-50%,-50%)!important;
+  border-radius:16px!important;
+}
+@media(max-width:500px){
+  .chat{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important}
+}
+
+
+/* Improved cart and checkout */
+.cart-item{display:flex!important;justify-content:space-between;align-items:center;gap:14px;padding:16px 2px!important}
+.cart-item>div{min-width:0;flex:1}
+.cart-item>div:first-child b{font-size:14px;color:#17233e}
+.cart-item>div:first-child span{font-size:12px;color:#68738a}
+.cart-item> b{white-space:nowrap;color:#17233e}
+.cart-controls{display:flex;align-items:center;gap:8px;margin-top:12px!important}
+.cart-controls button{min-width:34px;min-height:32px;font-weight:700;font-size:15px}
+.cart-controls button[data-action="remove"]{font-size:12px;padding:6px 10px;color:#c0392b;background:#fff5f5;border-color:#f2cccc}
+.cart-controls b{min-width:20px;text-align:center}
+.total{padding:18px!important;border-top:1px solid var(--line)}
+#placeOrder{font-weight:700;min-height:46px;margin-top:12px}
+
+/* Checkout form */
+.checkout-card{width:min(100%,500px)!important;padding:30px!important;border-radius:20px!important;box-shadow:0 25px 80px #0004}
+.checkout-card h2{font-size:25px;margin:0 0 8px;color:#17233e}
+.checkout-card>p{color:#68738a;margin:0 0 20px;font-size:14px}
+.checkout-card form{display:flex;flex-direction:column;gap:5px}
+.checkout-card label{display:block;font-size:13px;font-weight:700;color:#26334d;margin-top:8px}
+.checkout-card input,.checkout-card textarea{display:block;box-sizing:border-box;width:100%;min-height:46px;margin:5px 0 10px;padding:12px 14px;border:1px solid #dce1eb;border-radius:10px;background:#fbfcff;outline:none}
+.checkout-card input:focus,.checkout-card textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #2f5bea18}
+.checkout-card textarea{min-height:95px}
+.checkout-card button{font-weight:700;border:0}
+.checkout-card .submit-order{min-height:48px;margin-top:14px}
+.checkout-card .cancel-checkout{min-height:43px}
+.checkout-summary{background:#f5f7fc;border:1px solid #e5e9f2;border-radius:12px;padding:14px;margin:15px 0}
+.checkout-summary .summary-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px}
+.checkout-summary .grand-total{font-size:17px;font-weight:800;border-top:1px solid #dce1eb;margin-top:8px;padding-top:12px}
+.coupon-area{display:flex;gap:8px;margin:10px 0}
+.coupon-area input{flex:1;min-width:0;margin:0;text-transform:uppercase}
+.coupon-area button{background:#e9edff;color:#263f9c;padding:0 15px}
+.coupon-message{font-size:12px;margin:7px 0;color:#267448}
+.coupon-message.error{color:#c0392b}
+.coupon-remove{background:#fff0f0;color:#b52d2d;margin:5px 0;padding:7px 10px}
+.checkout-modal{z-index:1500}
+#orderSuccess{z-index:1600}
+
+/* Draggable and resizable chatbot */
+.chat{resize:both;min-width:300px;min-height:260px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);overflow:hidden;touch-action:pan-y}
+.chat .head{cursor:grab;user-select:none;touch-action:none}
+.chat .head:active{cursor:grabbing}
+.chat .head button{flex-shrink:0;cursor:pointer}
+.chat.minimized{height:58px!important;min-height:58px!important;resize:none!important}
+.chat.minimized .body,.chat.minimized .chips,#form{transition:opacity .15s}
+.chat.minimized .body,.chat.minimized .chips,.chat.minimized #form{display:none!important}
+.chat.minimized{overflow:hidden}
+#chatMinimize{font-size:22px;line-height:1;width:30px;height:30px;border:0;background:transparent;color:white;border-radius:7px}
+#chatMinimize:hover{background:#ffffff22}
+#chatClose{width:30px;height:30px;border:0;background:transparent;color:white;border-radius:7px}
+#chatClose:hover{background:#ffffff22}
+@media(max-width:600px){
+ .chat{right:10px!important;bottom:78px!important;width:calc(100vw - 20px)!important;height:min(70vh,560px);max-height:calc(100vh - 90px)}
+ .chat.minimized{height:58px!important}
+ .checkout-card{padding:20px!important}
+ .cart-item{align-items:flex-start!important}
+}
+
+
+/* Chatbot final overrides */
+#chatbox{
+  resize:both!important;
+  overflow:hidden!important;
+  min-width:300px!important;
+  min-height:260px!important;
+  max-width:calc(100vw - 20px)!important;
+  max-height:calc(100vh - 20px)!important;
+  box-sizing:border-box!important;
+}
+#chatbox .head{
+  cursor:grab!important;
+  touch-action:none!important;
+  user-select:none!important;
+  flex-shrink:0!important;
+}
+#chatbox .head:active{cursor:grabbing!important}
+#chatbox.minimized{
+  height:58px!important;
+  min-height:58px!important;
+  resize:none!important;
+}
+#chatbox.minimized .body,
+#chatbox.minimized .chips,
+#chatbox.minimized #form{display:none!important}
+#chatMinimize,#chatClose{
+  min-width:30px!important;
+  min-height:30px!important;
+  color:white!important;
+  cursor:pointer!important;
+}
+@media(max-width:600px){
+  #chatbox{
+    min-width:0!important;
+    width:calc(100vw - 20px)!important;
+    max-width:calc(100vw - 20px)!important;
+  }
+}
+
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="#"><svg><use href="#bag"/></svg>ShopAssist</a>
+<a class="l" href="#products">Products</a><a class="l" href="#why">Why us</a>
+<button class="cartbtn" id="openCart" aria-label="Open cart"><svg><use href="#cart"/></svg><span class="badge" id="count">0</span></button>
+</div></header>
+
+<section class="hero"><div class="wrap">
+<div><h1>Shopping made simple with a smart assistant</h1>
+<p>Search, compare and order electronics just by chatting. Track your order any time.</p>
+<div class="cta"><a class="btn" href="#products">Shop now <svg><use href="#arrow"/></svg></a><button class="btn ghost" id="heroChat"><svg><use href="#chat"/></svg>Ask assistant</button></div></div>
+<div class="stage" aria-hidden="true">
+<div class="glass g1"><svg><use href="#laptop"/></svg></div>
+<div class="glass g2"><svg><use href="#truck"/></svg>Order tracking</div>
+<div class="glass g3"><svg><use href="#shield"/></svg>Secure checkout</div></div>
+</div></section>
+
+<main class="wrap">
+<div class="features" id="why">
+<div class="feature reveal"><div class="ico"><svg><use href="#truck"/></svg></div><div><b>Easy delivery</b><span>Cash on delivery available</span></div></div>
+<div class="feature reveal"><div class="ico"><svg><use href="#shield"/></svg></div><div><b>Secure orders</b><span>Phone verification for tracking</span></div></div>
+<div class="feature reveal"><div class="ico"><svg><use href="#chat"/></svg></div><div><b>Smart assistant</b><span>Help with products and orders</span></div></div>
+</div>
+<div class="bar" id="products"><h2>Featured products</h2><div class="tabs" id="tabs"></div></div>
+<div class="grid" id="grid"></div>
+</main>
+<footer><div class="wrap">ShopAssist demo. Sample products and prices only.</div></footer>
+
+<button class="fab" id="fab" aria-label="Open chat"><svg><use href="#chat"/></svg></button>
+<section class="panel chat" id="chatbox" aria-label="Chat assistant">
+<div class="head"><svg><use href="#bot"/></svg><b>Shopping assistant</b><button id="chatMinimize" type="button" aria-label="Minimize chat">?</button><button id="chatClose" data-close aria-label="Close chat"><svg><use href="#x"/></svg></button></div>
+<div class="body" id="log" aria-live="polite"><div class="msg">Assalam o alaikum! How can I help you today?</div></div>
+<div class="chips"><button>Show phones</button><button>Show laptops</button><button>View cart</button></div>
+<form id="form"><input id="text" maxlength="200" aria-label="Message" placeholder="Type a message" autocomplete="off"><button class="add" aria-label="Send"><svg><use href="#send"/></svg></button></form>
+</section>
+<aside class="panel drawer" id="drawer" aria-label="Cart">
+<div class="head"><svg><use href="#cart"/></svg><b>Your cart</b><button data-close aria-label="Close cart" style="color:#fff"><svg><use href="#x"/></svg></button></div>
+<div class="body" id="items"></div>
+<div class="total"><div class="row"><b>Total</b><b id="total">Rs. 0</b></div><button class="btn" id="placeOrder" style="width:100%;justify-content:center">Proceed to Checkout</button></div>
+</aside>
+
+<svg style="display:none">
+<symbol id="bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+<symbol id="cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 13h11l2-9H6"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5"/></symbol>
+<symbol id="bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1M15 13v1"/></symbol>
+<symbol id="truck" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4"/></symbol>
+<symbol id="laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.500"/><path d="M11 18h2"/></symbol>
+<symbol id="buds" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><rect x="3" y="14" width="4" height="6" rx="1.500"/><rect x="17" y="14" width="4" height="6" rx="1.500"/></symbol>
+<symbol id="watch" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6l1-4h4l1 4M9 18l1 4h4l1-4M12 9v3l2 1"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+</svg>
+
+<script>
+const sessionId = localStorage.getItem("chat_session_id") || crypto.randomUUID();
+localStorage.setItem("chat_session_id", sessionId);
+const P=[
+  ["Samsung Galaxy A15","phone",45000,"128GB storage, 50MP camera",12,"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80"],
+  ["Redmi Note 13","phone",52000,"AMOLED, 128GB, 108MP camera",8,"https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80"],
+  ["iPhone 13","phone",185000,"128GB, A15 Bionic chip",0,"https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=800&q=80"],
+  ["HP Pavilion 15","laptop",165000,"Core i5, 8GB RAM, 512GB SSD",5,"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80"],
+  ["Dell Inspiron 15","laptop",175000,"Core i5, 16GB RAM, 512GB SSD",3,"https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80"],
+  ["Sony WH-CH520","buds",12000,"Wireless headphones, 50-hour battery",15,"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"],
+  ["Anker Soundcore R50i","buds",6500,"Wireless earbuds, deep bass",20,"https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=800&q=80"],
+  ["Logitech M170","buds",2500,"Wireless optical mouse",0,"https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80"]
+];
+const $=id=>document.getElementById(id), rs=n=>"Rs. "+Number(n).toLocaleString("en-US");
+const productIds=["P001","P002","P003","P004","P005","P006","P007","P008"];
+let serverCart=null;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+function show(type){
+  $("grid").innerHTML=P.map((p,i)=>[p,i]).filter(([p])=>type==="all"||p[1]===type).map(([p,i],n)=>
+   `<article class="product" style="animation-delay:${n*70}ms">
+    <div class="pic">
+      <img src="${p[5]}" alt="${p[0]}" loading="lazy"
+       onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <svg><use href="#${p[1]}"/></svg>
+    </div>
+    <div class="info">
+      <b>${p[0]}</b><br>
+      <small>${p[3]}</small><br>
+      <span class="stock ${p[4]===0?'out':''}">${p[4]===0?'Out of stock':p[4]+' in stock'}</span>
+      <div class="price">${rs(p[2])}
+       <button class="add" data-i="${i}" aria-label="Add ${p[0]}" ${p[4]===0?'disabled':''}>
+        <svg><use href="#plus"/></svg>
+       </button>
+      </div>
+    </div>
+   </article>`).join("");
+}
+[["all","All"],["laptop","Laptops"],["phone","Mobiles"],["buds","Audio & Accessories"]].forEach(([k,label],n)=>{
+  const b=el("button","tab"+(n?"":" on"),label);
+  b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t===b));show(k)};
+  $("tabs").append(b)});
+show("all");
+
+function toast(message){
+  let t=$("shopToast");
+  if(!t){t=el("div","toast");t.id="shopToast";document.body.append(t);}
+  t.textContent=message;
+  t.style.display="block";
+  clearTimeout(window.shopToastTimer);
+  window.shopToastTimer=setTimeout(()=>t.style.display="none",2600);
+}
+
+async function api(url,method="GET",body=null){
+  const options={method,headers:{"Content-Type":"application/json"}};
+  if(body!==null)options.body=JSON.stringify(body);
+  const response=await fetch(url,options);
+  const data=await response.json();
+  if(!response.ok || data.success===false)throw new Error(data.error||"Request failed.");
+  return data;
+}
+
+async function draw(){
+  try{
+    const data=await api("/api/cart/");
+    serverCart=data.cart;
+    $("items").innerHTML="";
+    if(!serverCart.items.length){
+      $("items").append(el("div","","Your cart is empty. Add products to get started."));
+    }
+    serverCart.items.forEach(item=>{
+      const row=el("div","cart-item");
+      const details=el("div");
+      details.append(el("b","",item.name));
+      details.append(el("span","",rs(item.price)+" each"));
+      const controls=el("div","cart-controls");
+      const minus=el("button","","\u2212");
+      minus.dataset.action="minus";
+      minus.dataset.id=item.product_id;
+      const qty=el("b","",String(item.quantity));
+      const plus=el("button","","+");
+      plus.dataset.action="plus";
+      plus.dataset.id=item.product_id;
+      const remove=el("button","remove","Remove");
+      remove.dataset.action="remove";
+      remove.dataset.id=item.product_id;
+      controls.append(minus,qty,plus,remove);
+      details.append(controls);
+      row.append(details,el("b","",rs(item.subtotal)));
+      $("items").append(row);
+    });
+    if(serverCart.coupon){
+      $("items").append(el("div","",`Coupon ${serverCart.coupon} applied (${serverCart.discount_percent}% off)`));
+    }
+    $("total").textContent=rs(serverCart.total_price);
+    $("count").textContent=serverCart.total_items;
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+async function addCart(i){
+  try{
+    await api("/api/cart/items","POST",{product_id:productIds[i],quantity:1});
+    await draw();
+    toast(P[i][0]+" added to cart!");
+    open("drawer");
+  }catch(error){toast(error.message);}
+}
+
+$("items").onclick=async e=>{
+  const b=e.target.closest("button[data-action]");
+  if(!b)return;
+  const id=b.dataset.id, action=b.dataset.action;
+  try{
+    const item=serverCart.items.find(x=>x.product_id===id);
+    if(action==="remove"){
+      await api("/api/cart/items/"+id,"DELETE");
+      toast("Product removed from cart.");
+    }else{
+      const quantity=item.quantity+(action==="plus"?1:-1);
+      if(quantity<=0){
+        await api("/api/cart/items/"+id,"DELETE");
+        toast("Product removed from cart.");
+      }else{
+        await api("/api/cart/items/"+id,"PATCH",{quantity});
+        toast("Cart updated.");
+      }
+    }
+    await draw();
+  }catch(error){toast(error.message);}
+};
+
+function openProduct(i){
+  const p=P[i];
+  let modal=$("productModal");
+  if(!modal){
+    modal=document.createElement("div");
+    modal.id="productModal";
+    modal.className="product-modal";
+    modal.innerHTML='<div class="product-modal-card" role="dialog" aria-modal="true" aria-label="Product details"><button class="close-modal" aria-label="Close">&times;</button><div class="modal-image"></div><div class="modal-info"></div></div>';
+    document.body.append(modal);
+    modal.addEventListener("click",e=>{
+      if(e.target===modal || e.target.closest(".close-modal")) modal.classList.remove("open");
+      if(e.target.closest(".modal-add")){
+        const i=Number(e.target.closest(".modal-add").dataset.i);
+        if(P[i][4]>0){modal.classList.remove("open");addCart(i);}
+      }
+    });
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")modal.classList.remove("open")});
+  }
+  modal.querySelector(".modal-image").innerHTML=`<img src="${p[5]}" alt="${p[0]}" onerror="this.style.display='none'">`;
+  modal.querySelector(".modal-info").innerHTML=`
+    <small>PRODUCT DETAILS</small>
+    <h2>${p[0]}</h2>
+    <p>${p[3]}</p>
+    <div class="modal-price">${rs(p[2])}</div>
+    <span class="stock ${p[4]===0?'out':''}">${p[4]===0?'Out of stock':p[4]+' available'}</span>
+    <button class="modal-add" data-i="${i}" ${p[4]===0?'disabled':''}>${p[4]===0?'Out of stock':'Add to Cart'}</button>`;
+  modal.classList.add("open");
+}
+
+$("grid").onclick=e=>{
+  const add=e.target.closest(".add");
+  if(add){
+    e.stopPropagation();
+    const i=Number(add.dataset.i);
+    if(P[i][4]>0)addCart(i);
+    return;
+  }
+  const card=e.target.closest(".product");
+  if(card){
+    const cards=[...$("grid").querySelectorAll(".product")];
+    const visibleIndex=cards.indexOf(card);
+    const visible=P.map((p,i)=>({p,i})).filter(({p})=>{
+      const active=document.querySelector(".tab.on")?.textContent;
+      return active==="All" || (active==="Laptops" && p[1]==="laptop") ||
+        (active==="Mobiles" && p[1]==="phone") ||
+        (active==="Audio & Accessories" && p[1]==="buds");
+    });
+    if(visible[visibleIndex])openProduct(visible[visibleIndex].i);
+  }
+};
+
+
+function refreshCheckoutSummary(){
+  const summary=$("checkoutSummary");
+  if(!summary || !serverCart)return;
+  summary.innerHTML="";
+  const addRow=(label,value,cls="")=>{
+    const row=el("div","summary-row"+(cls?" "+cls:""));
+    row.append(el("span","",label),el("b","",value));
+    summary.append(row);
+  };
+  addRow("Subtotal",rs(serverCart.subtotal));
+  if(serverCart.discount>0){
+    addRow("Discount ("+serverCart.discount_percent+"%)","? "+rs(serverCart.discount));
+  }
+  addRow("Total to pay",rs(serverCart.total_price),"grand-total");
+  const msg=$("couponMessage");
+  if(msg){
+    msg.textContent=serverCart.coupon
+      ? "Coupon "+serverCart.coupon+" applied successfully."
+      : "Use SAVE10 or WELCOME5 for a discount.";
+    msg.classList.toggle("error",false);
+  }
+}
+
+function checkoutUI(){
+  let modal=$("checkoutModal");
+  if(modal)return modal;
+
+  modal=el("div","checkout-modal");
+  modal.id="checkoutModal";
+  modal.innerHTML=`
+    <div class="checkout-card">
+      <h2>Complete your order</h2>
+      <p>Delivery information and payment summary</p>
+
+      <div class="checkout-summary" id="checkoutSummary"></div>
+
+      <label for="couponCode">Have a coupon code?</label>
+      <div class="coupon-area">
+        <input id="couponCode" type="text" maxlength="20"
+          placeholder="Enter coupon code" autocomplete="off">
+        <button type="button" id="applyCoupon">Apply</button>
+      </div>
+      <div class="coupon-message" id="couponMessage"></div>
+      <button type="button" class="coupon-remove" id="removeCoupon" style="display:none">
+        Remove coupon
+      </button>
+
+      <form id="checkoutForm" novalidate>
+        <label for="customerName">Full name</label>
+        <input id="customerName" name="name" type="text"
+          required minlength="2" maxlength="100"
+          autocomplete="name" placeholder="Enter your full name">
+
+        <label for="customerPhone">Phone number</label>
+        <input id="customerPhone" name="phone" type="tel"
+          required minlength="10" maxlength="15"
+          pattern="[0-9]{10,15}" inputmode="numeric"
+          autocomplete="tel" placeholder="03XXXXXXXXX">
+
+        <label for="customerAddress">Delivery address</label>
+        <textarea id="customerAddress" name="address"
+          required minlength="10" maxlength="500"
+          autocomplete="street-address"
+          placeholder="House number, street, area, city"></textarea>
+
+        <button class="submit-order" type="submit">Confirm & Place Order</button>
+        <button class="cancel-checkout" type="button" id="cancelCheckout">Back to Cart</button>
+      </form>
+    </div>`;
+  document.body.append(modal);
+
+  modal.addEventListener("click",e=>{
+    if(e.target===modal)modal.classList.remove("open");
+  });
+
+  $("cancelCheckout").onclick=()=>modal.classList.remove("open");
+
+  $("applyCoupon").onclick=async()=>{
+    const field=$("couponCode");
+    const code=field.value.trim().toUpperCase();
+    const msg=$("couponMessage");
+    if(!code){
+      msg.textContent="Please enter a coupon code.";
+      msg.classList.add("error");
+      field.focus();
+      return;
+    }
+    if(!/^[A-Z0-9_-]{3,20}$/.test(code)){
+      msg.textContent="Enter a valid coupon code.";
+      msg.classList.add("error");
+      return;
+    }
+    try{
+      await api("/api/cart/coupon","POST",{code});
+      await draw();
+      refreshCheckoutSummary();
+      $("removeCoupon").style.display="block";
+      toast("Coupon applied successfully!");
+    }catch(error){
+      msg.textContent=error.message;
+      msg.classList.add("error");
+    }
+  };
+
+  $("removeCoupon").onclick=async()=>{
+    try{
+      await api("/api/cart/coupon","DELETE");
+      await draw();
+      refreshCheckoutSummary();
+      $("removeCoupon").style.display="none";
+      $("couponCode").value="";
+      toast("Coupon removed.");
+    }catch(error){toast(error.message);}
+  };
+
+  $("checkoutForm").onsubmit=async e=>{
+    e.preventDefault();
+    const form=e.currentTarget;
+    const name=$("customerName").value.trim();
+    const phone=$("customerPhone").value.trim();
+    const address=$("customerAddress").value.trim();
+
+    if(name.length<2 || name.length>100){
+      toast("Name must be between 2 and 100 characters.");
+      $("customerName").focus();
+      return;
+    }
+    if(!/^[0-9]{10,15}$/.test(phone)){
+      toast("Phone must contain 10 to 15 digits only.");
+      $("customerPhone").focus();
+      return;
+    }
+    if(address.length<10 || address.length>500){
+      toast("Address must be between 10 and 500 characters.");
+      $("customerAddress").focus();
+      return;
+    }
+    if(!form.reportValidity())return;
+
+    const button=form.querySelector(".submit-order");
+    button.disabled=true;
+    button.textContent="Placing order...";
+
+    try{
+      const result=await api("/api/orders/checkout","POST",{name,phone,address});
+      modal.classList.remove("open");
+      open("");
+      await draw();
+
+      let success=$("orderSuccess");
+      if(!success){
+        success=el("div","checkout-modal");
+        success.id="orderSuccess";
+        success.innerHTML='<div class="checkout-card"><h2>Order placed successfully!</h2><p class="success-details"></p><button class="submit-order" id="closeSuccess">Continue Shopping</button></div>';
+        document.body.append(success);
+        $("closeSuccess").onclick=()=>success.classList.remove("open");
+      }
+      const order=result.order;
+      success.querySelector(".success-details").textContent=
+        "Thank you, "+order.customer.name+". Order ID: "+order.order_id+
+        ". Total: "+rs(order.total_price)+". Keep your order ID for tracking.";
+      success.classList.add("open");
+      toast("Your order has been placed!");
+      form.reset();
+    }catch(error){
+      toast(error.message);
+    }finally{
+      button.disabled=false;
+      button.textContent="Confirm & Place Order";
+    }
+  };
+  return modal;
+}
+
+$("placeOrder").onclick=async()=>{
+  try{
+    await draw();
+    if(!serverCart || !serverCart.items.length){
+      toast("Your cart is empty. Add products first.");
+      return;
+    }
+    checkoutUI().classList.add("open");
+    refreshCheckoutSummary();
+    $("removeCoupon").style.display=serverCart.coupon?"block":"none";
+    $("couponCode").value=serverCart.coupon||"";
+  }catch(error){toast(error.message);}
+};
+
+
+// Chat window controls: draggable, resizable, minimize and maximize
+(function setupChatWindow(){
+  const chat=$("chatbox");
+  if(!chat || chat.dataset.controlsReady)return;
+  chat.dataset.controlsReady="yes";
+
+  const head=chat.querySelector(".head");
+  const close=head.querySelector("[data-close]");
+
+  const minimize=document.createElement("button");
+  minimize.className="chat-tool";
+  minimize.type="button";
+  minimize.textContent="?";
+  minimize.title="Minimize chat";
+  minimize.setAttribute("aria-label","Minimize chat");
+
+  const maximize=document.createElement("button");
+  maximize.className="chat-tool";
+  maximize.type="button";
+  maximize.textContent="?";
+  maximize.title="Maximize chat";
+  maximize.setAttribute("aria-label","Maximize chat");
+
+  head.insertBefore(minimize,close);
+  head.insertBefore(maximize,close);
+
+  let previous=null;
+  let minimized=false;
+
+  minimize.addEventListener("click",()=>{
+    minimized=!minimized;
+    chat.classList.toggle("minimized",minimized);
+    minimize.textContent=minimized?"+":"?";
+    minimize.title=minimized?"Restore chat":"Minimize chat";
+  });
+
+  maximize.addEventListener("click",()=>{
+    if(!chat.classList.contains("chat-expanded")){
+      previous={
+        left:chat.style.left,
+        top:chat.style.top,
+        right:chat.style.right,
+        bottom:chat.style.bottom,
+        width:chat.style.width,
+        height:chat.style.height,
+        transform:chat.style.transform
+      };
+      chat.style.left="50%";
+      chat.style.top="50%";
+      chat.style.right="auto";
+      chat.style.bottom="auto";
+      chat.style.width="";
+      chat.style.height="";
+      chat.classList.add("chat-expanded");
+      maximize.textContent="?";
+      maximize.title="Restore chat size";
+    }else{
+      chat.classList.remove("chat-expanded");
+      if(previous){
+        Object.assign(chat.style,previous);
+        previous=null;
+      }
+      maximize.textContent="?";
+      maximize.title="Maximize chat";
+    }
+  });
+
+
+})();
+
+// Single chatbot minimize and drag handler
+(()=>{
+  const chat=$("chatbox");
+  const head=chat.querySelector(".head");
+  const btn=$("chatMinimize");
+  let dragging=false,sx=0,sy=0,sl=0,st=0;
+
+  function minimize(value){
+    chat.classList.toggle("minimized",value);
+    btn.textContent=value?"+":"-";
+    btn.title=value?"Restore chat":"Minimize chat";
+    btn.setAttribute("aria-label",btn.title);
+  }
+
+  btn.onclick=e=>{
+    e.stopPropagation();
+    minimize(!chat.classList.contains("minimized"));
+  };
+
+  head.addEventListener("pointerdown",e=>{
+    if(e.target.closest("button"))return;
+    if(e.pointerType==="mouse" && e.button!==0)return;
+
+    const r=chat.getBoundingClientRect();
+    dragging=true;
+    sx=e.clientX; sy=e.clientY;
+    sl=r.left; st=r.top;
+    chat.style.left=r.left+"px";
+    chat.style.top=r.top+"px";
+    chat.style.right="auto";
+    chat.style.bottom="auto";
+    chat.style.transform="none";
+    head.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  head.addEventListener("pointermove",e=>{
+    if(!dragging)return;
+    const r=chat.getBoundingClientRect();
+    const left=Math.max(0,Math.min(
+      window.innerWidth-r.width,sl+e.clientX-sx
+    ));
+    const top=Math.max(0,Math.min(
+      window.innerHeight-r.height,st+e.clientY-sy
+    ));
+    chat.style.left=left+"px";
+    chat.style.top=top+"px";
+  });
+
+  const stop=()=>dragging=false;
+  head.addEventListener("pointerup",stop);
+  head.addEventListener("pointercancel",stop);
+  head.addEventListener("lostpointercapture",stop);
+
+  minimize(false);
+})();
+
+const open=id=>{["chatbox","drawer"].forEach(p=>$(p).classList.toggle("open",p===id))};
+$("fab").onclick=()=>{open($("chatbox").classList.contains("open")?"":"chatbox");$("chatbox").classList.remove("minimized");$("chatMinimize").textContent="-";};
+$("heroChat").onclick=()=>{open("chatbox");$("chatbox").classList.remove("minimized");$("chatMinimize").textContent="-";};$("openCart").onclick=()=>open("drawer");
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>open(""));
+function say(text,me){const m=el("div","msg"+(me?" me":""),text);$("log").append(m);$("log").scrollTop=1e6;return m}
+async function ask(text){
+  // Chat message validation
+  text=String(text||"").trim();
+  if(!text){toast("Please enter a message.");return;}
+  if(text.length>200){toast("Message cannot exceed 200 characters.");return;}
+
+  say(text,true);
+  const typing=say("");
+  typing.classList.add("dots");
+  typing.append(el("i"),el("i"),el("i"));
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: text, session_id: sessionId})
+    });
+
+    const data = await response.json();
+    typing.remove();
+
+    if (!response.ok || !data.success) {
+      say(data.error || "Sorry, something went wrong.");
+      return;
+    }
+
+    say(data.reply || "I couldn't understand that. Please try again.");
+  } catch (error) {
+    typing.remove();
+    say("Unable to connect to the server. Please try again.");
+  }
+}
+$("form").onsubmit=e=>{e.preventDefault();const v=$("text").value.trim();if(v){ask(v);$("text").value=""}};
+document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>ask(b.textContent));
+const seen=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")));
+document.querySelectorAll(".reveal").forEach(e=>seen.observe(e));
+</script>
+</body>
+</html>
+
+

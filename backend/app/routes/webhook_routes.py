@@ -152,9 +152,20 @@ def dialogflow_webhook():
 
     elif intent == "Product_Search":
         name = parameters.get("product_name", "")
+        search_name = str(name).lower()
 
         try:
-            products = product_service.search_products(str(name))
+            category = None
+
+            if "laptop" in search_name:
+                category = "Laptop"
+            elif "mobile" in search_name or "phone" in search_name:
+                category = "Mobile"
+
+            products = product_service.search_products(
+                query="" if category else str(name),
+                category=category
+            )
 
             if not products:
                 return jsonify({
@@ -191,7 +202,11 @@ def dialogflow_webhook():
                 "laptops": "Laptop",
                 "laptop": "Laptop",
                 "mobiles": "Mobile",
-                "mobile": "Mobile"
+                "mobile": "Mobile",
+                "mobile phone": "Mobile",
+                "mobile phones": "Mobile",
+                "phone": "Mobile",
+                "phones": "Mobile"
             }
 
             category = categories.get(str(name).lower())
