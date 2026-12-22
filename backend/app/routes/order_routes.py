@@ -19,8 +19,10 @@ def checkout():
     phone = data.get("phone")
     address = data.get("address")
 
-    if not all(isinstance(value, str) and value.strip()
-               for value in (name, phone, address)):
+    if not all(
+        isinstance(value, str) and value.strip()
+        for value in (name, phone, address)
+    ):
         return jsonify({
             "success": False,
             "error": "Name, phone and address are required."
@@ -112,13 +114,25 @@ def checkout():
 
 @order_bp.get("/")
 def order_history():
-    orders = current_app.config["ORDER_SERVICE"].get_orders()
-    return jsonify({"success": True, "orders": orders})
+    try:
+        orders = current_app.config["ORDER_SERVICE"].get_orders()
+        return jsonify({"success": True, "orders": orders})
+    except RuntimeError:
+        return jsonify({
+            "success": False,
+            "error": "Unable to retrieve orders."
+        }), 500
 
 
 @order_bp.get("/<order_id>")
 def order_details(order_id):
-    order = current_app.config["ORDER_SERVICE"].get_order(order_id)
+    try:
+        order = current_app.config["ORDER_SERVICE"].get_order(order_id)
+    except RuntimeError:
+        return jsonify({
+            "success": False,
+            "error": "Unable to retrieve order."
+        }), 500
 
     if order is None:
         return jsonify({
@@ -127,3 +141,82 @@ def order_details(order_id):
         }), 404
 
     return jsonify({"success": True, "order": order})
+
+
+@order_bp.get("/tracking/<order_id>")
+def track_order(order_id):
+    try:
+        order = current_app.config["ORDER_SERVICE"].get_order(order_id)
+    except RuntimeError:
+        return jsonify({
+            "success": False,
+            "error": "Unable to retrieve order."
+        }), 500
+
+    if order is None:
+        return jsonify({
+            "success": False,
+            "error": "Order not found."
+        }), 404
+
+    return jsonify({
+        "success": True,
+        "tracking": {
+            "order_id": order["order_id"],
+            "status": order["status"],
+            "created_at": order["created_at"]
+        }
+    })
+
+
+@order_bp.post("/<order_id>/cancel")
+def cancel_order(order_id):
+    data = request.get_json(silent=True) or {}
+    last_four = data.get("phone_last4")
+
+    if not isinstance(last_four, str) or not (
+        len(last_four) == 4 and last_four.isdigit()
+    ):
+        return jsonify({
+            "success": False,
+            "error": "Enter the last four digits of your registered phone number."
+        }), 400
+
+    service = current_app.config["ORDER_SERVICE"]
+
+    try:
+        order = service.get_order(order_id)
+
+        if order is None:
+            return jsonify({
+                "success": False,
+                "error": "Order not found."
+            }), 404
+
+        if order["customer"]["phone"][-4:] != last_four:
+            return jsonify({
+                "success": False,
+                "error": "Phone verification failed."
+            }), 403
+
+        if order["status"] != "Placed":
+            return jsonify({
+                "success": False,
+                "error": "Only placed orders can be cancelled."
+            }), 400
+
+        updated_order = service.update_order_status(
+            order_id, "Cancelled"
+        )
+
+        return jsonify({
+            "success": True,
+            "message": "Order cancelled successfully.",
+            "order": updated_order
+        })
+
+    except RuntimeError:
+        return jsonify({
+            "success": False,
+            "error": "Unable to cancel order. Please try again."
+        }), 500

@@ -36,6 +36,18 @@ class OrderService:
 
     def get_order(self, order_id):
         return next(
-            (order for order in self._load() if order["order_id"] == order_id),
+            (order for order in self._load()
+             if order["order_id"] == order_id),
             None
         )
+
+    def update_order_status(self, order_id, status):
+        orders = self._load()
+
+        for order in orders:
+            if order["order_id"] == order_id:
+                order["status"] = status
+                self._save(orders)
+                return order
+
+        return None
