@@ -128,7 +128,7 @@ def dialogflow_webhook():
                 "fulfillmentText": "Please provide your complete Order ID."
             })
 
-        order_id = str(order_id).strip().upper()
+        order_id = "".join(str(order_id).split()).upper()
 
         try:
             order = order_service.get_order(order_id)
@@ -523,7 +523,7 @@ def dialogflow_webhook():
                 "fulfillmentText": "Please provide your Order ID and registered phone number."
             })
 
-        order_id = str(order_id).strip().upper()
+        order_id = "".join(str(order_id).split()).upper()
         phone = "".join(char for char in str(phone) if char.isdigit())
 
         try:

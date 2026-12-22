@@ -1,4 +1,5 @@
-from flask import Flask, jsonify
+﻿from pathlib import Path
+from flask import Flask, jsonify, send_from_directory
 
 from app.config import Config
 from app.routes.product_routes import product_bp
@@ -31,8 +32,14 @@ def create_app(test_config=None):
             "message": "E-commerce Assistant API is running."
         })
 
+    @app.get("/shop")
+    def shop():
+        frontend = Path(app.root_path).parents[1] / "frontend"
+        return send_from_directory(frontend, "index.html")
+
     @app.errorhandler(404)
     def not_found(error):
         return jsonify({"success": False, "error": "Resource not found."}), 404
 
     return app
+
