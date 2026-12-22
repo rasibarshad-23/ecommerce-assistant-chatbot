@@ -1,0 +1,74 @@
+[
+  {
+    "id": "P001",
+    "name": "Samsung Galaxy A15",
+    "category": "Mobile",
+    "brand": "Samsung",
+    "price": 45000,
+    "stock": 12,
+    "description": "6.5-inch display, 128GB storage, 50MP camera"
+  },
+  {
+    "id": "P002",
+    "name": "Redmi Note 13",
+    "category": "Mobile",
+    "brand": "Xiaomi",
+    "price": 52000,
+    "stock": 8,
+    "description": "AMOLED display, 128GB storage, 108MP camera"
+  },
+  {
+    "id": "P003",
+    "name": "iPhone 13",
+    "category": "Mobile",
+    "brand": "Apple",
+    "price": 185000,
+    "stock": 0,
+    "description": "128GB storage, A15 Bionic chip, dual camera"
+  },
+  {
+    "id": "P004",
+    "name": "HP Pavilion 15",
+    "category": "Laptop",
+    "brand": "HP",
+    "price": 165000,
+    "stock": 5,
+    "description": "Core i5, 8GB RAM, 512GB SSD"
+  },
+  {
+    "id": "P005",
+    "name": "Dell Inspiron 15",
+    "category": "Laptop",
+    "brand": "Dell",
+    "price": 175000,
+    "stock": 3,
+    "description": "Core i5, 16GB RAM, 512GB SSD"
+  },
+  {
+    "id": "P006",
+    "name": "Sony WH-CH520",
+    "category": "Headphones",
+    "brand": "Sony",
+    "price": 12000,
+    "stock": 15,
+    "description": "Wireless headphones with up to 50 hours battery"
+  },
+  {
+    "id": "P007",
+    "name": "Anker Soundcore R50i",
+    "category": "Earbuds",
+    "brand": "Anker",
+    "price": 6500,
+    "stock": 20,
+    "description": "Wireless earbuds with deep bass"
+  },
+  {
+    "id": "P008",
+    "name": "Logitech M170",
+    "category": "Accessories",
+    "brand": "Logitech",
+    "price": 2500,
+    "stock": 0,
+    "description": "Wireless optical mouse"
+  }
+]
