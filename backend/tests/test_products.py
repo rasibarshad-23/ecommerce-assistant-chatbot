@@ -1,4 +1,4 @@
-import json
+﻿import json
 import pytest
 from app import create_app
 from app.services.product_service import ProductService
@@ -85,17 +85,17 @@ def test_product_not_found(client):
 
 
 def test_available_stock():
-    service = ProductService("app/data/products.json")
+    service = ProductService("backend/app/data/products.json")
     assert service.can_purchase("P001", 1) is True
 
 
 def test_out_of_stock():
-    service = ProductService("app/data/products.json")
+    service = ProductService("backend/app/data/products.json")
     assert service.can_purchase("P003", 1) is False
 
 
 def test_invalid_quantity():
-    service = ProductService("app/data/products.json")
+    service = ProductService("backend/app/data/products.json")
 
     with pytest.raises(ValueError):
         service.can_purchase("P001", 0)
