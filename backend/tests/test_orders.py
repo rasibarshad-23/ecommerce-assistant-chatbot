@@ -1,4 +1,4 @@
-import json
+﻿import json
 import pytest
 
 from app import create_app
@@ -37,7 +37,7 @@ def test_checkout_empty_cart(order_client):
     response = order_client.post("/api/orders/checkout", json={
         "name": "Test User",
         "phone": "03001234567",
-        "address": "Lahore"
+        "address": "House 12, Model Town, Lahore"
     })
     assert response.status_code == 400
 
@@ -59,7 +59,7 @@ def test_checkout_invalid_phone(order_client):
     response = order_client.post("/api/orders/checkout", json={
         "name": "Test User",
         "phone": "123",
-        "address": "Lahore"
+        "address": "House 12, Model Town, Lahore"
     })
     assert response.status_code == 400
 
@@ -71,7 +71,7 @@ def test_successful_checkout(order_client):
     response = order_client.post("/api/orders/checkout", json={
         "name": "Test User",
         "phone": "03001234567",
-        "address": "Lahore"
+        "address": "House 12, Model Town, Lahore"
     })
 
     assert response.status_code == 201
@@ -89,7 +89,7 @@ def test_checkout_with_coupon(order_client):
     response = order_client.post("/api/orders/checkout", json={
         "name": "Test User",
         "phone": "03001234567",
-        "address": "Lahore"
+        "address": "House 12, Model Town, Lahore"
     })
 
     assert response.status_code == 201
@@ -104,7 +104,7 @@ def test_cart_cleared_after_checkout(order_client):
     order_client.post("/api/orders/checkout", json={
         "name": "Test User",
         "phone": "03001234567",
-        "address": "Lahore"
+        "address": "House 12, Model Town, Lahore"
     })
 
     response = order_client.get("/api/cart/")
@@ -118,7 +118,7 @@ def test_order_history(order_client):
     order_client.post("/api/orders/checkout", json={
         "name": "Test User",
         "phone": "03001234567",
-        "address": "Lahore"
+        "address": "House 12, Model Town, Lahore"
     })
 
     response = order_client.get("/api/orders/")
@@ -133,7 +133,7 @@ def test_order_details(order_client):
     checkout = order_client.post("/api/orders/checkout", json={
         "name": "Test User",
         "phone": "03001234567",
-        "address": "Lahore"
+        "address": "House 12, Model Town, Lahore"
     })
 
     order_id = checkout.json["order"]["order_id"]
@@ -146,3 +146,4 @@ def test_order_details(order_client):
 def test_order_not_found(order_client):
     response = order_client.get("/api/orders/ORD-UNKNOWN")
     assert response.status_code == 404
+

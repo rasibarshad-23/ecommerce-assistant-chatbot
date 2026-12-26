@@ -1,4 +1,4 @@
-import json
+﻿import json
 import pytest
 
 from app import create_app
@@ -40,7 +40,7 @@ def place_test_order(client):
     response = client.post("/api/orders/checkout", json={
         "name": "Test User",
         "phone": "03001234567",
-        "address": "Lahore"
+        "address": "House 12, Model Town, Lahore"
     })
 
     return response.json["order"]["order_id"]
@@ -97,3 +97,4 @@ def test_cancel_order_twice(tracking_client):
         json={"phone_last4": "4567"}
     )
     assert response.status_code == 400
+

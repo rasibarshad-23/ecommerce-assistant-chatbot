@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -358,7 +358,140 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}form inp
   }
 }
 
-</style>
+
+/* Clean chatbot header */
+.chat .head {
+    min-height: 64px;
+    box-sizing: border-box;
+    gap: 10px;
+}
+.chat .head > svg {
+    flex: 0 0 20px;
+}
+.chat .head > b {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 15px;
+}
+.chat .head > button {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* Applied coupon badge */
+.coupon-chip{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  margin:12px 0 8px;
+  padding:9px 28px 9px 13px;
+  border:1px dashed #2d8a58;
+  border-radius:8px;
+  background:#eaf8ef;
+  color:#176b3a;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.5px;
+}
+.coupon-chip button{
+  position:absolute;
+  top:-9px;
+  right:-9px;
+  width:21px;
+  height:21px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  background:#d93030;
+  color:white;
+  font-size:16px;
+  line-height:1;
+  cursor:pointer;
+}
+.coupon-chip button:hover{background:#a91f1f}
+
+.coupon-chip span{
+  display:inline-block;
+  min-width:48px;
+  color:#176b3a!important;
+  font-size:13px!important;
+  font-weight:800!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.coupon-chip button{
+  font-size:19px!important;
+  font-weight:800!important;
+}
+
+/* Order success summary */
+.order-success-card{
+  max-height:90vh;
+  overflow-y:auto;
+}
+.order-success-card .success-details{
+  color:#16a34a;
+  font-weight:600;
+  margin-bottom:18px;
+}
+.order-summary{
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  padding:18px;
+  margin:16px 0;
+  color:#334155;
+  text-align:left;
+}
+.order-summary h3{
+  font-size:20px;
+  color:#0f172a;
+  margin:0 0 14px;
+}
+.order-summary h4{
+  font-size:15px;
+  color:#0f172a;
+  margin:16px 0 10px;
+}
+.order-summary p{
+  font-size:13px;
+  line-height:1.6;
+  margin:6px 0;
+  overflow-wrap:anywhere;
+}
+.order-summary hr{
+  border:0;
+  border-top:1px solid #e2e8f0;
+  margin:14px 0;
+}
+.order-item{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  font-size:13px;
+  padding:8px 0;
+}
+.order-item strong{
+  white-space:nowrap;
+  color:#0f172a;
+}
+.order-total{
+  border-top:1px solid #cbd5e1;
+  margin-top:8px;
+  padding-top:14px;
+  font-size:16px;
+  font-weight:700;
+}</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -390,7 +523,7 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}form inp
 
 <button class="fab" id="fab" aria-label="Open chat"><svg><use href="#chat"/></svg></button>
 <section class="panel chat" id="chatbox" aria-label="Chat assistant">
-<div class="head"><svg><use href="#bot"/></svg><b>Shopping assistant</b><button id="chatMinimize" type="button" aria-label="Minimize chat">?</button><button id="chatClose" data-close aria-label="Close chat"><svg><use href="#x"/></svg></button></div>
+<div class="head"><svg><use href="#bot"/></svg><b>Shopping assistant</b><button id="chatMinimize" type="button" aria-label="Minimize chat">−</button><button id="chatClose" data-close aria-label="Close chat"><svg><use href="#x"/></svg></button></div>
 <div class="body" id="log" aria-live="polite"><div class="msg">Assalam o alaikum! How can I help you today?</div></div>
 <div class="chips"><button>Show phones</button><button>Show laptops</button><button>View cart</button></div>
 <form id="form"><input id="text" maxlength="200" aria-label="Message" placeholder="Type a message" autocomplete="off"><button class="add" aria-label="Send"><svg><use href="#send"/></svg></button></form>
@@ -460,6 +593,7 @@ function show(type){
   b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t===b));show(k)};
   $("tabs").append(b)});
 show("all");
+refreshProductStock();
 
 function toast(message){
   let t=$("shopToast");
@@ -477,6 +611,31 @@ async function api(url,method="GET",body=null){
   const data=await response.json();
   if(!response.ok || data.success===false)throw new Error(data.error||"Request failed.");
   return data;
+}
+
+async function refreshProductStock(){
+  try{
+    const data=await api("/api/products/");
+    const stockById=new Map(data.products.map(product=>[product.id,product.stock]));
+
+    productIds.forEach((id,i)=>{
+      if(stockById.has(id)){
+        P[i][4]=stockById.get(id);
+      }
+    });
+
+    const active=document.querySelector(".tab.on")?.textContent;
+    const type={
+      "All":"all",
+      "Laptops":"laptop",
+      "Mobiles":"phone",
+      "Audio & Accessories":"buds"
+    }[active]||"all";
+
+    show(type);
+  }catch(error){
+    console.error("Unable to refresh product stock:",error);
+  }
 }
 
 async function draw(){
@@ -613,13 +772,18 @@ function refreshCheckoutSummary(){
   };
   addRow("Subtotal",rs(serverCart.subtotal));
   if(serverCart.discount>0){
-    addRow("Discount ("+serverCart.discount_percent+"%)","? "+rs(serverCart.discount));
+    addRow("Discount ("+serverCart.discount_percent+"%)","- "+rs(serverCart.discount));
   }
   addRow("Total to pay",rs(serverCart.total_price),"grand-total");
-  const msg=$("couponMessage");
+
+  const couponLabel=$("appliedCouponLabel");
+  const couponChip=$("couponChip");
+  if(couponLabel)couponLabel.textContent=serverCart.coupon||"";
+  if(couponChip)couponChip.style.display=serverCart.coupon?"inline-flex":"none";
+    const msg=$("couponMessage");
   if(msg){
     msg.textContent=serverCart.coupon
-      ? "Coupon "+serverCart.coupon+" applied successfully."
+      ? ""
       : "Use SAVE10 or WELCOME5 for a discount.";
     msg.classList.toggle("error",false);
   }
@@ -645,9 +809,10 @@ function checkoutUI(){
         <button type="button" id="applyCoupon">Apply</button>
       </div>
       <div class="coupon-message" id="couponMessage"></div>
-      <button type="button" class="coupon-remove" id="removeCoupon" style="display:none">
-        Remove coupon
-      </button>
+      <div class="coupon-chip" id="couponChip" style="display:none">
+  <span id="appliedCouponLabel"></span>
+  <button type="button" id="removeCoupon" aria-label="Remove coupon" title="Remove coupon">−</button>
+</div>
 
       <form id="checkoutForm" novalidate>
         <label for="customerName">Full name</label>
@@ -680,17 +845,21 @@ function checkoutUI(){
   $("cancelCheckout").onclick=()=>modal.classList.remove("open");
 
   $("applyCoupon").onclick=async()=>{
+    if(serverCart && serverCart.coupon){
+      toast("Only one coupon is allowed at a time. Remove the current coupon first.");
+      return;
+    }
     const field=$("couponCode");
     const code=field.value.trim().toUpperCase();
     const msg=$("couponMessage");
     if(!code){
-      msg.textContent="Please enter a coupon code.";
+      toast("Please enter a coupon code.");
       msg.classList.add("error");
       field.focus();
       return;
     }
     if(!/^[A-Z0-9_-]{3,20}$/.test(code)){
-      msg.textContent="Enter a valid coupon code.";
+      toast("Invalid coupon code.");
       msg.classList.add("error");
       return;
     }
@@ -698,10 +867,10 @@ function checkoutUI(){
       await api("/api/cart/coupon","POST",{code});
       await draw();
       refreshCheckoutSummary();
-      $("removeCoupon").style.display="block";
-      toast("Coupon applied successfully!");
+      $("couponChip").style.display="inline-flex";
+      toast("Coupon added successfully!");
     }catch(error){
-      msg.textContent=error.message;
+      toast(error.message);
       msg.classList.add("error");
     }
   };
@@ -711,7 +880,7 @@ function checkoutUI(){
       await api("/api/cart/coupon","DELETE");
       await draw();
       refreshCheckoutSummary();
-      $("removeCoupon").style.display="none";
+      $("couponChip").style.display="none";
       $("couponCode").value="";
       toast("Coupon removed.");
     }catch(error){toast(error.message);}
@@ -724,21 +893,54 @@ function checkoutUI(){
     const phone=$("customerPhone").value.trim();
     const address=$("customerAddress").value.trim();
 
-    if(name.length<2 || name.length>100){
-      toast("Name must be between 2 and 100 characters.");
+    const nameLetters=name.replace(/[^a-z]/gi,"").toLowerCase();
+    const nameWords=name.match(/[a-z]+/gi)||[];
+    const looksRepeated=word=>{
+      const lower=word.toLowerCase();
+      const maxCount=Math.max(...[...new Set(lower)].map(char=>lower.split(char).length-1));
+      const periodic=[1,2].some(size=>
+        lower.length>size && lower.length%size===0 &&
+        lower===lower.slice(0,size).repeat(lower.length/size)
+      );
+      return maxCount>lower.length*0.5 || periodic;
+    };
+
+    if(!/^[a-z][a-z .'-]{1,99}$/i.test(name) ||
+       nameLetters.length<2 ||
+       new Set(nameLetters).size===1 ||
+       nameWords.some(looksRepeated)){
+      toast("Please enter a proper name, e.g. Ali Ahmed.");
       $("customerName").focus();
       return;
     }
-    if(!/^[0-9]{10,15}$/.test(phone)){
-      toast("Phone must contain 10 to 15 digits only.");
+
+    let normalizedPhone=phone;
+    if(normalizedPhone.startsWith("+92")){
+      normalizedPhone="0"+normalizedPhone.slice(3);
+    }else if(normalizedPhone.startsWith("92")){
+      normalizedPhone="0"+normalizedPhone.slice(2);
+    }
+
+    if(!/^03[0-9]{9}$/.test(normalizedPhone) || new Set(normalizedPhone.slice(2)).size===1){
+      toast("Enter a valid Pakistani mobile number, e.g. 03001234567.");
       $("customerPhone").focus();
       return;
     }
-    if(address.length<10 || address.length>500){
-      toast("Address must be between 10 and 500 characters.");
+
+    const addressWords=address.match(/[a-z]+/gi)||[];
+    const addressLetters=address.replace(/[^a-z]/gi,"").toLowerCase();
+
+    if(address.length<10 || address.length>500 ||
+       new Set(addressLetters).size<2 ||
+       addressLetters.length<5 ||
+       addressWords.some(looksRepeated) ||
+       !/[0-9]/.test(address) ||
+       (!/[0-9]/.test(address) && addressWords.length<3)){
+      toast("Please enter a proper delivery address with street, area and city.");
       $("customerAddress").focus();
       return;
     }
+
     if(!form.reportValidity())return;
 
     const button=form.querySelector(".submit-order");
@@ -746,7 +948,8 @@ function checkoutUI(){
     button.textContent="Placing order...";
 
     try{
-      const result=await api("/api/orders/checkout","POST",{name,phone,address});
+      const result=await api("/api/orders/checkout","POST",{name,phone:normalizedPhone,address});
+      await refreshProductStock();
       modal.classList.remove("open");
       open("");
       await draw();
@@ -755,14 +958,42 @@ function checkoutUI(){
       if(!success){
         success=el("div","checkout-modal");
         success.id="orderSuccess";
-        success.innerHTML='<div class="checkout-card"><h2>Order placed successfully!</h2><p class="success-details"></p><button class="submit-order" id="closeSuccess">Continue Shopping</button></div>';
+        success.innerHTML='<div class="checkout-card order-success-card"><h2>Order placed successfully!</h2><p class="success-details"></p><div class="order-summary"></div><button class="submit-order" id="closeSuccess">Continue Shopping</button></div>';
         document.body.append(success);
         $("closeSuccess").onclick=()=>success.classList.remove("open");
       }
       const order=result.order;
       success.querySelector(".success-details").textContent=
-        "Thank you, "+order.customer.name+". Order ID: "+order.order_id+
-        ". Total: "+rs(order.total_price)+". Keep your order ID for tracking.";
+        "Thank you, "+order.customer.name+". Your order has been placed.";
+
+      const summary=success.querySelector(".order-summary");
+      const safe=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      const createdAt=order.created_at?new Date(order.created_at).toLocaleString():"N/A";
+
+      summary.innerHTML=`
+        <h3>Order Summary</h3>
+        <p><strong>Order ID:</strong> ${safe(order.order_id)}</p>
+        <p><strong>Date:</strong> ${safe(createdAt)}</p>
+        <p><strong>Status:</strong> ${safe(order.status)}</p>
+        <hr>
+        <h4>Customer Details</h4>
+        <p><strong>Name:</strong> ${safe(order.customer.name)}</p>
+        <p><strong>Phone:</strong> ${safe(order.customer.phone)}</p>
+        <p><strong>Delivery Address:</strong> ${safe(order.customer.address)}</p>
+        <hr>
+        <h4>Items Ordered</h4>
+        ${order.items.map(item=>`
+          <div class="order-item">
+            <span>${safe(item.name)} × ${item.quantity}</span>
+            <strong>${rs(item.subtotal)}</strong>
+          </div>
+        `).join("")}
+        <hr>
+        <div class="order-item"><span>Subtotal</span><strong>${rs(order.subtotal)}</strong></div>
+        ${order.coupon?`<div class="order-item"><span>Coupon (${safe(order.coupon)})</span><strong>Applied</strong></div>`:""}
+        <div class="order-item"><span>Discount</span><strong>-${rs(order.discount||0)}</strong></div>
+        <div class="order-item order-total"><span>Total</span><strong>${rs(order.total_price)}</strong></div>
+      `;
       success.classList.add("open");
       toast("Your order has been placed!");
       form.reset();
@@ -785,81 +1016,11 @@ $("placeOrder").onclick=async()=>{
     }
     checkoutUI().classList.add("open");
     refreshCheckoutSummary();
-    $("removeCoupon").style.display=serverCart.coupon?"block":"none";
+    $("couponChip").style.display=serverCart.coupon?"inline-flex":"none";
     $("couponCode").value=serverCart.coupon||"";
   }catch(error){toast(error.message);}
 };
 
-
-// Chat window controls: draggable, resizable, minimize and maximize
-(function setupChatWindow(){
-  const chat=$("chatbox");
-  if(!chat || chat.dataset.controlsReady)return;
-  chat.dataset.controlsReady="yes";
-
-  const head=chat.querySelector(".head");
-  const close=head.querySelector("[data-close]");
-
-  const minimize=document.createElement("button");
-  minimize.className="chat-tool";
-  minimize.type="button";
-  minimize.textContent="?";
-  minimize.title="Minimize chat";
-  minimize.setAttribute("aria-label","Minimize chat");
-
-  const maximize=document.createElement("button");
-  maximize.className="chat-tool";
-  maximize.type="button";
-  maximize.textContent="?";
-  maximize.title="Maximize chat";
-  maximize.setAttribute("aria-label","Maximize chat");
-
-  head.insertBefore(minimize,close);
-  head.insertBefore(maximize,close);
-
-  let previous=null;
-  let minimized=false;
-
-  minimize.addEventListener("click",()=>{
-    minimized=!minimized;
-    chat.classList.toggle("minimized",minimized);
-    minimize.textContent=minimized?"+":"?";
-    minimize.title=minimized?"Restore chat":"Minimize chat";
-  });
-
-  maximize.addEventListener("click",()=>{
-    if(!chat.classList.contains("chat-expanded")){
-      previous={
-        left:chat.style.left,
-        top:chat.style.top,
-        right:chat.style.right,
-        bottom:chat.style.bottom,
-        width:chat.style.width,
-        height:chat.style.height,
-        transform:chat.style.transform
-      };
-      chat.style.left="50%";
-      chat.style.top="50%";
-      chat.style.right="auto";
-      chat.style.bottom="auto";
-      chat.style.width="";
-      chat.style.height="";
-      chat.classList.add("chat-expanded");
-      maximize.textContent="?";
-      maximize.title="Restore chat size";
-    }else{
-      chat.classList.remove("chat-expanded");
-      if(previous){
-        Object.assign(chat.style,previous);
-        previous=null;
-      }
-      maximize.textContent="?";
-      maximize.title="Maximize chat";
-    }
-  });
-
-
-})();
 
 // Single chatbot minimize and drag handler
 (()=>{

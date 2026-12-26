@@ -84,18 +84,30 @@ def test_product_not_found(client):
     assert response.status_code == 404
 
 
-def test_available_stock():
-    service = ProductService("backend/app/data/products.json")
+def test_available_stock(tmp_path):
+    products_file = tmp_path / "products.json"
+    products_file.write_text(json.dumps([
+        {"id": "P001", "name": "Samsung", "stock": 5}
+    ]), encoding="utf-8")
+    service = ProductService(products_file)
     assert service.can_purchase("P001", 1) is True
 
 
-def test_out_of_stock():
-    service = ProductService("backend/app/data/products.json")
+def test_out_of_stock(tmp_path):
+    products_file = tmp_path / "products.json"
+    products_file.write_text(json.dumps([
+        {"id": "P003", "name": "iPhone", "stock": 0}
+    ]), encoding="utf-8")
+    service = ProductService(products_file)
     assert service.can_purchase("P003", 1) is False
 
 
-def test_invalid_quantity():
-    service = ProductService("backend/app/data/products.json")
+def test_invalid_quantity(tmp_path):
+    products_file = tmp_path / "products.json"
+    products_file.write_text(json.dumps([
+        {"id": "P001", "name": "Samsung", "stock": 5}
+    ]), encoding="utf-8")
+    service = ProductService(products_file)
 
     with pytest.raises(ValueError):
         service.can_purchase("P001", 0)
@@ -182,3 +194,4 @@ def test_remove_coupon(client):
     assert response.status_code == 200
     assert response.json["cart"]["discount"] == 0
     assert response.json["cart"]["total_price"] == 90000
+

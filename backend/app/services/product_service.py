@@ -1,4 +1,4 @@
-import json
+﻿import json
 from pathlib import Path
 
 
@@ -49,6 +49,38 @@ class ProductService:
                 return product
         return None
 
+    def update_stock_for_order(self, items, restore=False):
+        products = self.get_all_products()
+
+        for item in items:
+            product = next(
+                (p for p in products if p["id"].lower() == item["product_id"].lower()),
+                None
+            )
+
+            if product is None:
+                raise RuntimeError("Product not found while updating stock.")
+
+            quantity = item["quantity"]
+
+            if not restore and product["stock"] < quantity:
+                raise RuntimeError("Insufficient stock for " + product["name"])
+
+        for item in items:
+            product = next(
+                p for p in products if p["id"].lower() == item["product_id"].lower()
+            )
+
+            if restore:
+                product["stock"] += item["quantity"]
+            else:
+                product["stock"] -= item["quantity"]
+
+        try:
+            with self.products_file.open("w", encoding="utf-8") as file:
+                json.dump(products, file, indent=4)
+        except OSError as error:
+            raise RuntimeError("Unable to update product stock.") from error
     def can_purchase(self, product_id, quantity=1):
         if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
             raise ValueError("Quantity must be a positive integer.")

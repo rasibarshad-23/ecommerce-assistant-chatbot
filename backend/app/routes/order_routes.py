@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+﻿from datetime import datetime, timezone
 from uuid import uuid4
 
 from flask import Blueprint, current_app, jsonify, request, session
@@ -28,14 +28,75 @@ def checkout():
             "error": "Name, phone and address are required."
         }), 400
 
+    name = name.strip()
     phone = phone.strip()
+    address = address.strip()
 
-    if not phone.isdigit() or not 10 <= len(phone) <= 15:
+    import re
+
+    # Name validation
+    if not re.fullmatch(r"[A-Za-z][A-Za-z .'-]{1,99}", name):
         return jsonify({
             "success": False,
-            "error": "Enter a valid phone number."
+            "error": "Enter a proper name using letters only."
         }), 400
 
+    name_letters = re.sub(r"[^A-Za-z]", "", name).lower()
+    name_words = re.findall(r"[A-Za-z]+", name)
+
+    if (
+        len(name_letters) < 2
+        or len(set(name_letters)) == 1
+        or any(
+            len(word) >= 4 and (
+                max(word.lower().count(char) for char in set(word.lower())) > len(word) * 0.5
+                or any(
+                    len(word) > size
+                    and len(word) % size == 0
+                    and word.lower() == word.lower()[:size] * (len(word) // size)
+                    for size in (1, 2)
+                )
+            )
+            for word in name_words
+        )
+    ):
+        return jsonify({
+            "success": False,
+            "error": "Please enter your real name, not repeated characters."
+        }), 400
+
+    # Pakistani mobile number validation
+    if phone.startswith("+92"):
+        phone = "0" + phone[3:]
+    elif phone.startswith("92"):
+        phone = "0" + phone[2:]
+
+    if not re.fullmatch(r"03[0-9]{9}", phone) or len(set(phone[2:])) == 1:
+        return jsonify({
+            "success": False,
+            "error": "Enter a valid Pakistani mobile number, e.g. 03001234567."
+        }), 400
+
+    # Address validation
+    if len(address) < 10 or len(address) > 500:
+        return jsonify({
+            "success": False,
+            "error": "Address must be between 10 and 500 characters."
+        }), 400
+
+    address_words = re.findall(r"[A-Za-z]+", address)
+    address_letters = re.sub(r"[^A-Za-z]", "", address).lower()
+
+    if (
+        len(set(address_letters)) < 2
+        or len(address_letters) < 5
+        or any(len(word) >= 5 and len(set(word.lower())) == 1 for word in address_words)
+        or not re.search(r"[0-9]", address)
+    ):
+        return jsonify({
+            "success": False,
+            "error": "Please enter a proper delivery address with street, area and city details."
+        }), 400
     cart = session.get("cart", {})
 
     if not cart:
@@ -95,11 +156,18 @@ def checkout():
     }
 
     try:
-        current_app.config["ORDER_SERVICE"].create_order(order)
+        product_service.update_stock_for_order(items)
+
+        try:
+            current_app.config["ORDER_SERVICE"].create_order(order)
+        except RuntimeError:
+            product_service.update_stock_for_order(items, restore=True)
+            raise
+
     except RuntimeError:
         return jsonify({
             "success": False,
-            "error": "Unable to place order. Please try again."
+            "error": "Unable to place order or update stock. Please try again."
         }), 500
 
     session.pop("cart", None)
