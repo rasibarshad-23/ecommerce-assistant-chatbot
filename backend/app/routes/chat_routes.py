@@ -5,6 +5,8 @@ import uuid
 chat_bp = Blueprint("chat", __name__, url_prefix="/api")
 
 PROJECT_ID = "ecommerce-assistant-kskj"
+
+session_client = dialogflow.SessionsClient()
 LANGUAGE_CODE = "en"
 
 
@@ -22,7 +24,6 @@ def chat():
 
         session_id = data.get("session_id") or str(uuid.uuid4())
 
-        session_client = dialogflow.SessionsClient()
         session = session_client.session_path(
             PROJECT_ID, session_id
         )
